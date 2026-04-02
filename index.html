@@ -1,0 +1,136 @@
+import { useState } from "react";
+
+const questions = [
+  {
+    q: "연애할 때 가장 중요한 것은?",
+    options: [
+      { text: "서로의 자유", type: "independent" },
+      { text: "항상 함께하는 시간", type: "clingy" },
+      { text: "재미와 설렘", type: "romantic" },
+      { text: "안정감", type: "stable" }
+    ]
+  },
+  {
+    q: "연인이 연락이 늦으면?",
+    options: [
+      { text: "나도 내 시간 보냄", type: "independent" },
+      { text: "왜 안 보냐고 계속 확인", type: "clingy" },
+      { text: "조금 서운하지만 이해", type: "stable" },
+      { text: "귀엽게 투정", type: "romantic" }
+    ]
+  },
+  {
+    q: "데이트 스타일은?",
+    options: [
+      { text: "각자 하고 싶은 것", type: "independent" },
+      { text: "항상 같이 붙어있기", type: "clingy" },
+      { text: "특별한 이벤트", type: "romantic" },
+      { text: "편안한 일상 데이트", type: "stable" }
+    ]
+  },
+  {
+    q: "싸웠을 때 나는?",
+    options: [
+      { text: "혼자 생각할 시간 필요", type: "independent" },
+      { text: "바로 풀어야 함", type: "clingy" },
+      { text: "감정적으로 표현", type: "romantic" },
+      { text: "차분히 대화", type: "stable" }
+    ]
+  },
+  {
+    q: "이상적인 연애는?",
+    options: [
+      { text: "서로 존중", type: "independent" },
+      { text: "하루종일 붙어있기", type: "clingy" },
+      { text: "드라마 같은 사랑", type: "romantic" },
+      { text: "편안하고 오래가는", type: "stable" }
+    ]
+  }
+];
+
+const results = {
+  independent: {
+    title: "자유로운 연애형",
+    desc: "서로의 개인 시간을 중요하게 생각하는 타입입니다.",
+    match: "안정형 또는 낭만형"
+  },
+  clingy: {
+    title: "애정표현 많은 집착형",
+    desc: "항상 함께하고 싶은 스타일입니다.",
+    match: "안정형"
+  },
+  romantic: {
+    title: "낭만적인 연애형",
+    desc: "설렘과 이벤트를 중요하게 생각합니다.",
+    match: "자유형 또는 안정형"
+  },
+  stable: {
+    title: "안정적인 연애형",
+    desc: "편안하고 오래가는 관계를 추구합니다.",
+    match: "모든 유형과 잘 맞음"
+  }
+};
+
+export default function App() {
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState([]);
+
+  const handleAnswer = (type) => {
+    const newAnswers = [...answers, type];
+    setAnswers(newAnswers);
+
+    if (step < questions.length - 1) {
+      setStep(step + 1);
+    } else {
+      setStep(step + 1);
+    }
+  };
+
+  const getResult = () => {
+    const count = {};
+    answers.forEach((a) => {
+      count[a] = (count[a] || 0) + 1;
+    });
+    return Object.keys(count).reduce((a, b) => (count[a] > count[b] ? a : b));
+  };
+
+  if (step >= questions.length) {
+    const result = results[getResult()];
+    return (
+      <div className="flex flex-col items-center justify-center h-screen gap-4">
+        <h1 className="text-2xl font-bold">{result.title}</h1>
+        <p>{result.desc}</p>
+        <p>💖 궁합이 좋은 타입: {result.match}</p>
+        <button
+          className="mt-4 px-4 py-2 bg-blue-500 text-white rounded"
+          onClick={() => {
+            setStep(0);
+            setAnswers([]);
+          }}
+        >
+          다시하기
+        </button>
+      </div>
+    );
+  }
+
+  const current = questions[step];
+
+  return (
+    <div className="flex flex-col items-center justify-center h-screen gap-6">
+      <h1 className="text-xl font-bold">연애 스타일 테스트</h1>
+      <p>{current.q}</p>
+      <div className="flex flex-col gap-2">
+        {current.options.map((opt, idx) => (
+          <button
+            key={idx}
+            className="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300"
+            onClick={() => handleAnswer(opt.type)}
+          >
+            {opt.text}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
